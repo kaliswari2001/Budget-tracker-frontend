@@ -15,7 +15,7 @@ export const BudgetProvider = ({ children }) => {
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  // JWT configuration
+  // JWT Configuration
   const getConfig = () => {
     const token = localStorage.getItem("token");
 
@@ -26,21 +26,26 @@ export const BudgetProvider = ({ children }) => {
     };
   };
 
+  // Format Transaction
   const formatTransaction = (item) => ({
-  ...item,
-  id: item._id || item.id,
-  name: item.title || item.name,
-  amount: Number(item.amount),
-  type: item.type?.toLowerCase(),
-  date: item.date
-    ? new Date(item.date).toISOString().split("T")[0]
-    : "",
-});
+    ...item,
+    id: item._id || item.id,
+    name: item.title || item.name,
+    amount: Number(item.amount),
+    type: item.type?.toLowerCase(),
+    date: item.date
+      ? new Date(item.date).toISOString().split("T")[0]
+      : "",
+  });
 
-  // ==============================
+  // Format Budget
+  const formatBudget = (item) => ({
+    ...item,
+    id: item._id || item.id,
+    budget: Number(item.budget),
+  });
+
   // GET TRANSACTIONS
-  // ==============================
-
   const fetchTransactions = useCallback(async () => {
     const token = localStorage.getItem("token");
 
@@ -72,7 +77,6 @@ export const BudgetProvider = ({ children }) => {
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
-
         setTransactions([]);
         setBudgets([]);
       }
@@ -81,10 +85,7 @@ export const BudgetProvider = ({ children }) => {
     }
   }, []);
 
-  // ==============================
   // GET BUDGETS
-  // ==============================
-
   const fetchBudgets = useCallback(async () => {
     const token = localStorage.getItem("token");
 
@@ -105,6 +106,9 @@ export const BudgetProvider = ({ children }) => {
         ? data
         : data.budgets || data.data || [];
 
+      console.log("Budget API Response:", data);
+      console.log("Budget List:", budgetList);
+
       setBudgets(
         budgetList.map(formatBudget)
       );
@@ -114,17 +118,13 @@ export const BudgetProvider = ({ children }) => {
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
-
         setTransactions([]);
         setBudgets([]);
       }
     }
   }, []);
 
-  // ==============================
   // FETCH DATA WHEN LOGIN / LOAD
-  // ==============================
-
   useEffect(() => {
     const loadData = async () => {
       await fetchTransactions();
@@ -136,22 +136,15 @@ export const BudgetProvider = ({ children }) => {
     window.addEventListener("authChanged", loadData);
 
     return () => {
-      window.removeEventListener(
-        "authChanged",
-        loadData
-      );
+      window.removeEventListener("authChanged", loadData);
     };
   }, [fetchTransactions, fetchBudgets]);
 
-  // ==============================
   // ADD TRANSACTION
-  // ==============================
-
   const addTransaction = async (transaction) => {
     try {
       const transactionData = {
-        title:
-          transaction.name || transaction.title,
+        title: transaction.name || transaction.title,
         amount: Number(transaction.amount),
         category: transaction.category,
         type: transaction.type,
@@ -166,10 +159,7 @@ export const BudgetProvider = ({ children }) => {
 
       await fetchTransactions();
     } catch (error) {
-      console.log(
-        "Add transaction error:",
-        error
-      );
+      console.log("Add transaction error:", error);
 
       alert(
         error.response?.data?.message ||
@@ -180,14 +170,8 @@ export const BudgetProvider = ({ children }) => {
     }
   };
 
-  // ==============================
   // UPDATE TRANSACTION
-  // ==============================
-
-  const updateTransaction = async (
-    id,
-    updatedTransaction
-  ) => {
+  const updateTransaction = async (id, updatedTransaction) => {
     try {
       const transactionData = {
         title:
@@ -207,10 +191,7 @@ export const BudgetProvider = ({ children }) => {
 
       await fetchTransactions();
     } catch (error) {
-      console.log(
-        "Update transaction error:",
-        error
-      );
+      console.log("Update transaction error:", error);
 
       alert(
         error.response?.data?.message ||
@@ -221,10 +202,7 @@ export const BudgetProvider = ({ children }) => {
     }
   };
 
-  // ==============================
   // DELETE TRANSACTION
-  // ==============================
-
   const deleteTransaction = async (id) => {
     try {
       await api.delete(
@@ -234,10 +212,7 @@ export const BudgetProvider = ({ children }) => {
 
       await fetchTransactions();
     } catch (error) {
-      console.log(
-        "Delete transaction error:",
-        error
-      );
+      console.log("Delete transaction error:", error);
 
       alert(
         error.response?.data?.message ||
@@ -248,10 +223,7 @@ export const BudgetProvider = ({ children }) => {
     }
   };
 
-  // ==============================
   // ADD BUDGET
-  // ==============================
-
   const addBudget = async (budget) => {
     try {
       const budgetData = {
@@ -267,10 +239,7 @@ export const BudgetProvider = ({ children }) => {
 
       await fetchBudgets();
     } catch (error) {
-      console.log(
-        "Add budget error:",
-        error
-      );
+      console.log("Add budget error:", error);
 
       alert(
         error.response?.data?.message ||
@@ -281,14 +250,8 @@ export const BudgetProvider = ({ children }) => {
     }
   };
 
-  // ==============================
   // UPDATE BUDGET
-  // ==============================
-
-  const updateBudget = async (
-    id,
-    updatedBudget
-  ) => {
+  const updateBudget = async (id, updatedBudget) => {
     try {
       const budgetData = {
         category: updatedBudget.category,
@@ -303,10 +266,7 @@ export const BudgetProvider = ({ children }) => {
 
       await fetchBudgets();
     } catch (error) {
-      console.log(
-        "Update budget error:",
-        error
-      );
+      console.log("Update budget error:", error);
 
       alert(
         error.response?.data?.message ||
@@ -317,10 +277,7 @@ export const BudgetProvider = ({ children }) => {
     }
   };
 
-  // ==============================
   // DELETE BUDGET
-  // ==============================
-
   const deleteBudget = async (id) => {
     try {
       await api.delete(
@@ -330,10 +287,7 @@ export const BudgetProvider = ({ children }) => {
 
       await fetchBudgets();
     } catch (error) {
-      console.log(
-        "Delete budget error:",
-        error
-      );
+      console.log("Delete budget error:", error);
 
       alert(
         error.response?.data?.message ||
@@ -344,32 +298,22 @@ export const BudgetProvider = ({ children }) => {
     }
   };
 
-  // ==============================
   // CALCULATIONS
-  // ==============================
-
   const totalIncome = transactions
-    .filter(
-      (item) => item.type === "income"
-    )
+    .filter((item) => item.type === "income")
     .reduce(
-      (total, item) =>
-        total + Number(item.amount),
+      (total, item) => total + Number(item.amount),
       0
     );
 
   const totalExpenses = transactions
-    .filter(
-      (item) => item.type === "expense"
-    )
+    .filter((item) => item.type === "expense")
     .reduce(
-      (total, item) =>
-        total + Number(item.amount),
+      (total, item) => total + Number(item.amount),
       0
     );
 
-  const totalBalance =
-    totalIncome - totalExpenses;
+  const totalBalance = totalIncome - totalExpenses;
 
   const totalSavings = totalBalance;
 
@@ -402,6 +346,4 @@ export const BudgetProvider = ({ children }) => {
   );
 };
 
-export const useBudget = () => {
-  return useContext(BudgetContext);
-};
+export const useBudget = () => useContext(BudgetContext);
